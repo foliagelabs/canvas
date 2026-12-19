@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Shoreline · pair a sensor, step 2 of 3</title>
+<link rel="stylesheet" href="shoreline.css">
+<script src="flow.js" defer></script>
+</head>
+<body>
+<!-- Icons: Lucide (ISC licence). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path d="M10 14v-4"/><path d="M22 14v-4"/><path d="M6 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M17 12v4a1 1 0 0 1-1 1h-4"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M17 8V7"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M7 17h.01"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="5" height="5" rx="1"/></symbol>
+  <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></symbol>
+</svg>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sys"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+  <div class="screen">
+    <div class="topnav"><span class="steps"><i></i><i class="on"></i><i></i></span><span>Step 2 of 3</span></div>
+    <h1 class="title">Scan the code on the buoy</h1>
+    <p class="lead">Point the camera at the label under the solar panel.</p>
+    <div class="finder">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <svg class="i"><use href="#i-qr"/></svg>
+    </div>
+    <div class="searching"><svg class="i"><use href="#i-bluetooth"/></svg>Looking for the buoy nearby</div>
+    <div class="tip"><svg class="i"><use href="#i-help"/></svg><span>Hold the phone about 20 cm from the label. No label? Type the 8-letter code printed beside it.</span></div>
+    <div class="actions">
+      <button class="btn primary block" data-jump="boards/pair-3-live.html">Simulate a scan</button>
+      <button class="btn ghost block">Enter the code by hand</button>
+    </div>
+  </div>
+  <div class="homebar"></div>
+</div>
+</body>
+</html>

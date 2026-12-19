@@ -1,0 +1,167 @@
+#!/usr/bin/env node
+import { cpSync, existsSync, readFileSync, mkdirSync, writeFileSync, lstatSync, symlinkSync, unlinkSync, realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as cf from '../lib/canvasfile.mjs';
+import { check } from '../lib/check.mjs';
+import { makeServer, listenFree, listen } from '../lib/server.mjs';
+import { exportSite, publish } from '../lib/publish.mjs';
+import * as T from '../lib/templates.mjs';
+
+const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
+const HELP = `canvas ${VERSION}: a pan-and-zoom canvas for HTML boards and JSON Canvas diagrams (github.com/foliagelabs/canvas)
+  canvas init <dir> [--title T]            scaffold a canvas folder
+  canvas serve [dir] [--port N] [--live off]
+                                           serve it on 127.0.0.1 (default dir ., first free port from 8960); the page
+                                           reloads when a file changes (--live off: it does not)
+  canvas add <dir> <Name> [--w 1440 --h 960] [--x N --y N]   new board at the next free slot
+  canvas check <dir>                       validate (exit 1 on errors)
+  canvas export <dir> <out-dir>            check, then write a self-contained static site into <out-dir> (new, empty, or
+                                           an earlier export); deploy it to any static host. Alias: canvas build
+  canvas publish <dir> [--title T] [--cmd "<command>"] [--env <file>] [--slug S ...]
+                                           check, stage the site, and run your publish command on it: --cmd or
+                                           CANVAS_PUBLISH_CMD (it gets the site folder and --title, or {dir} and {title}
+                                           in the command); env files from --env or CANVAS_PUBLISH_ENV; other options
+                                           such as --slug are passed on to the command
+  canvas import-dc <dir> <dc-canvas.json> [--copy <sub>] [--click <text>]
+                                           convert a Claude Design canvas.json into <dir>/canvas.json;
+                                           --copy copies every board under <dir>/<sub>/ (boards outside the old
+                                           folder, e.g. ../intro/x/, bring their folder); --click sets mode click
+                                           on boards whose path contains <text>. Without --copy, boards outside
+                                           the folder are left out with a warning.
+  canvas install                           link this CLI into ~/.local/bin/canvas
+  canvas version                           print the version
+  canvas help`;
+
+function parse(argv) {
+  const pos = [], opt = {};
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith('--')) { const k = argv[i].slice(2); const v = argv[i + 1]; if (v === undefined || v.startsWith('--')) throw new Error(`--${k} needs a value`); opt[k] = v; i++; }
+    else pos.push(argv[i]);
+  }
+  return { pos, opt };
+}
+const num = (v, k) => { if (v === undefined) return undefined; const n = Number(v); if (!Number.isFinite(n)) throw new Error(`--${k} must be a number`); return n; };
+
+async function main() {
+  const [cmd, ...rest] = process.argv.slice(2);
+  const { pos, opt } = parse(rest);
+  switch (cmd) {
+    case undefined: case 'help': case '--help': case '-h': console.log(HELP); return;
+    case 'version': case '--version': case '-v': console.log(VERSION); return;
+    case 'init': {
+      const dir = resolve(pos[0] || (() => { throw new Error('usage: canvas init <dir> [--title T]'); })());
+      if (existsSync(join(dir, 'canvas.json'))) throw new Error(`${dir}/canvas.json exists`);
+      const title = opt.title || dir.split('/').pop();
+      mkdirSync(join(dir, 'boards'), { recursive: true });
+      const cv = T.canvasJson(title);
+      writeFileSync(join(dir, 'boards/Example.html'), T.boardHtml('Example', 1440, 960));
+      cf.addBoard(cv, 'boards/Example.html', { title: 'Example' });
+      cf.save(dir, cv);
+      if (!existsSync(join(dir, 'DESIGN.md'))) writeFileSync(join(dir, 'DESIGN.md'), T.designMd(title));
+      if (!existsSync(join(dir, 'README.md'))) writeFileSync(join(dir, 'README.md'), T.readmeMd(title));
+      console.log(`canvas: created ${dir} (canvas.json, DESIGN.md, README.md, boards/Example.html)`);
+      return;
+    }
+    case 'serve': {
+      const dir = resolve(pos[0] || '.');
+      cf.load(dir);
+      const live = !['off', 'no', 'false', '0'].includes(String(opt.live ?? 'on').toLowerCase());
+      const s = makeServer(dir, { live });
+      const port = opt.port ? await listen(s, num(opt.port, 'port')) : await listenFree(s);
+      console.log(`canvas: http://127.0.0.1:${port}/`);
+      return;
+    }
+    case 'add': {
+      if (pos.length < 2) throw new Error('usage: canvas add <dir> <Name> [--w --h --x --y]');
+      const dir = resolve(pos[0]), name = pos[1];
+      if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) throw new Error('board name: letters, digits, . _ - only');
+      const w = num(opt.w, 'w') ?? 1440, h = num(opt.h, 'h') ?? 960;
+      const cv = cf.load(dir);
+      const file = `boards/${name}.html`;
+      if (existsSync(join(dir, file))) throw new Error(`${file} already exists`);
+      const b = cf.addBoard(cv, file, { w, h, x: num(opt.x, 'x'), y: num(opt.y, 'y'), title: name });
+      mkdirSync(join(dir, 'boards'), { recursive: true });
+      writeFileSync(join(dir, file), T.boardHtml(name, w, h));
+      cf.save(dir, cv);
+      console.log(`canvas: added ${file} at ${b.x},${b.y} (${w}x${h})`);
+      return;
+    }
+    case 'import-dc': {
+      if (pos.length < 2) throw new Error('usage: canvas import-dc <dir> <dc-canvas.json> [--copy <sub>] [--click <text>]');
+      const dir = resolve(pos[0]), src = resolve(pos[1]), from = dirname(src);
+      if (existsSync(join(dir, 'canvas.json'))) throw new Error(`${dir}/canvas.json exists: not overwriting`);
+      const old = JSON.parse(readFileSync(src, 'utf8'));
+      const sub = opt.copy;
+      const mode = opt.click ? f => (f.includes(opt.click) ? 'click' : undefined) : undefined;
+      const { cv, skipped } = cf.fromDesign(old, { mode, place: sub === undefined ? undefined : f => cf.copiedPath(f, sub) });
+      mkdirSync(dir, { recursive: true });
+      if (sub !== undefined) {
+        // copy each board; a board outside the folder brings its whole folder (its scripts and assets sit beside it)
+        const done = new Set();
+        for (const f of Object.keys(old.boards || {})) {
+          const to = join(dir, cf.copiedPath(f, sub)), at = resolve(from, f);
+          if (!existsSync(at)) { console.error(`warning: ${f} not found beside ${src}: not copied`); continue; }
+          if (f.startsWith('../')) {
+            const d = dirname(at);
+            if (!done.has(d)) { cpSync(d, dirname(to), { recursive: true }); done.add(d); }
+          } else {
+            mkdirSync(dirname(to), { recursive: true });
+            cpSync(at, to);
+            const sup = join(dirname(at), 'support.js');
+            if (existsSync(sup) && !existsSync(join(dirname(to), 'support.js'))) cpSync(sup, join(dirname(to), 'support.js'));
+          }
+        }
+      }
+      cf.save(dir, cv);
+      for (const f of skipped) console.error(`warning: NOT imported (outside the canvas folder): ${f}`);
+      if (skipped.length) console.error(`warning: ${skipped.length} boards left out: rerun with --copy <sub> to copy them in`);
+      console.log(`canvas: imported ${cv.nodes.length} boards into ${dir}/canvas.json` +
+        (sub !== undefined ? ` (board files copied under ${sub || '.'}/)` : ' (board files stay where the old paths point: copy the .dc.html files beside it, or use --copy <sub>)'));
+      return;
+    }
+    case 'check': {
+      const r = check(resolve(pos[0] || '.'));
+      for (const w of r.warnings) console.log('warning: ' + w);
+      for (const e of r.errors) console.log('error: ' + e);
+      console.log(`canvas check: ${r.errors.length} errors, ${r.warnings.length} warnings`);
+      process.exitCode = r.errors.length ? 1 : 0;
+      return;
+    }
+    case 'export': case 'build': {
+      if (pos.length !== 2) throw new Error(`usage: canvas ${cmd} <dir> <out-dir>`);
+      const { out } = exportSite(resolve(pos[0]), resolve(pos[1]));
+      console.log(`canvas: exported ${pos[0]} to ${out} (a static site: open it through any web server, e.g. python3 -m http.server -d ${pos[1]})`);
+      return;
+    }
+    case 'publish': {
+      if (pos.length !== 1) throw new Error('usage: canvas publish <dir> [--title T] [--cmd "<command>"] [--env <file>] [--slug S ...]');
+      // every option canvas publish does not use itself is passed on to the command, in the order given
+      const extra = [];
+      for (let i = 0; i < rest.length; i++) {
+        if (!rest[i].startsWith('--')) continue;
+        const k = rest[i].slice(2), v = rest[++i];
+        if (!['title', 'cmd', 'env'].includes(k)) extra.push('--' + k, v);
+      }
+      publish(resolve(pos[0]), { title: opt.title, cmd: opt.cmd, env: opt.env, extra });
+      console.log(`canvas: published ${pos[0]}`);
+      return;
+    }
+    case 'install': {
+      const me = realpathSync(fileURLToPath(import.meta.url));
+      const bin = join(homedir(), '.local/bin'), link = join(bin, 'canvas');
+      mkdirSync(bin, { recursive: true });
+      let st = null; try { st = lstatSync(link); } catch {}
+      if (st && !st.isSymbolicLink()) throw new Error(`${link} exists and is not a symlink: not touching it`);
+      if (st) unlinkSync(link);
+      symlinkSync(me, link);
+      console.log(`canvas: linked ${link} -> ${me}`);
+      if (!(process.env.PATH || '').split(':').includes(bin)) console.log(`note: ${bin} is not on PATH`);
+      return;
+    }
+    default: throw new Error(`unknown command: ${cmd}\n${HELP}`);
+  }
+}
+main().catch(e => { console.error('canvas: ' + e.message); process.exit(1); });

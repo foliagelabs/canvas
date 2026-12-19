@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Shoreline · pair a sensor, step 1 of 3</title>
+<link rel="stylesheet" href="shoreline.css">
+<script src="flow.js" defer></script>
+</head>
+<body>
+<!-- Icons: Lucide (ISC licence). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path d="M10 14v-4"/><path d="M22 14v-4"/><path d="M6 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sys"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+  <div class="screen">
+    <div class="topnav"><span class="steps"><i class="on"></i><i></i><i></i></span><span>Step 1 of 3</span></div>
+    <div class="illo">
+      <svg width="342" height="200" viewBox="0 0 342 200" aria-hidden="true">
+        <path class="signal" d="M185 46a17 17 0 0 1 0 24"/><path class="signal" d="M195 36a30 30 0 0 1 0 44"/>
+        <path class="signal" d="M157 46a17 17 0 0 0 0 24"/><path class="signal" d="M147 36a30 30 0 0 0 0 44"/>
+        <line class="mast" x1="171" y1="64" x2="171" y2="104"/>
+        <circle class="light" cx="171" cy="58" r="6"/>
+        <path class="buoy" d="M141 104h60l-10 40h-40z"/>
+        <rect class="buoy-band" x="146" y="118" width="50" height="9"/>
+        <path class="wave1" d="M0 140C40 128 80 152 120 140S200 128 240 140 320 152 342 140V200H0Z"/>
+        <path class="wave2" d="M0 156C50 144 90 168 140 156S230 144 280 156 330 166 342 160V200H0Z"/>
+        <path class="wave3" d="M0 174C40 166 90 184 130 174S220 164 260 174 320 184 342 178V200H0Z"/>
+      </svg>
+    </div>
+    <h1 class="title">Pair your first sensor</h1>
+    <p class="lead">Shoreline reads waves, tides and weather from sensors along your coast. Pairing a buoy takes about a minute.</p>
+    <ul class="checks">
+      <li><svg class="i"><use href="#i-check"/></svg>Bluetooth is on</li>
+      <li><svg class="i"><use href="#i-check"/></svg>You are within 2 m of the buoy</li>
+      <li><svg class="i"><use href="#i-check"/></svg>The buoy's light blinks green</li>
+    </ul>
+    <div class="actions">
+      <button class="btn primary block" data-jump="boards/pair-2-scan.html">Get started<svg class="i"><use href="#i-arrow"/></svg></button>
+      <button class="btn ghost block">Not now</button>
+    </div>
+  </div>
+  <div class="homebar"></div>
+</div>
+</body>
+</html>

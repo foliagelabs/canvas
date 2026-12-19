@@ -1,0 +1,263 @@
+{
+  "nodes": [
+    {
+      "id": "intro",
+      "type": "text",
+      "x": 0, "y": 0, "width": 1480, "height": 520,
+      "icon": "sailboat",
+      "styleAttributes": { "iconPosition": "inline" },
+      "text": "# Shoreline, designed in canvas\nA sample product in one folder of plain files: a dashboard explored in light and dark, a three-screen mobile flow, a motion study and an architecture map, all on one canvas. The product and its data are made up for this demo.\n\n- **Drag** to pan, **scroll or pinch** to zoom, **Fit all** to see everything.\n- **Double-click** a board to use it (Esc leaves). Its title opens it full size.\n- Press **/** to search boards and nodes.\n- **Colour by** in the toolbar recolours the architecture map."
+    },
+    {
+      "id": "guide",
+      "type": "text",
+      "x": 1560, "y": 0, "width": 1520, "height": 520,
+      "icon": "compass",
+      "styleAttributes": { "iconPosition": "inline" },
+      "text": "## What to look at\n1. [Dashboard, light and dark](#board=g-explore): one screen explored in two themes. Both boards share one stylesheet.\n2. [Screen flow](#board=g-flow): three phone screens. Their buttons move the canvas to the next screen.\n3. [Architecture](#board=arch-title): swimlanes, shapes, icons and labelled edges, with three colour views.\n4. [Motion study](#board=motion): a click-to-play board. It stays unloaded until you press Play.\n5. [Host page demo](host.html): a page of its own frames this canvas and drives it: fold lanes, switch views, focus a path.\n\n> While `canvas serve` runs, saving a file in `examples/demo/` reloads what changed."
+    },
+    {
+      "id": "motion",
+      "type": "file",
+      "file": "boards/motion-study.html",
+      "x": 3160, "y": 0, "width": 1900, "height": 520,
+      "title": "Motion study · loading states",
+      "mode": "click"
+    },
+    {
+      "id": "g-explore",
+      "type": "group",
+      "label": "Design exploration · the dashboard in light and dark",
+      "x": 0, "y": 640, "width": 3080, "height": 1160
+    },
+    {
+      "id": "dash-light",
+      "type": "file",
+      "file": "boards/dashboard-light.html",
+      "x": 60, "y": 760, "width": 1440, "height": 960,
+      "title": "Dashboard · light"
+    },
+    {
+      "id": "dash-dark",
+      "type": "file",
+      "file": "boards/dashboard-dark.html",
+      "x": 1580, "y": 760, "width": 1440, "height": 960,
+      "title": "Dashboard · dark"
+    },
+    {
+      "id": "g-flow",
+      "type": "group",
+      "label": "Screen flow · pair a sensor",
+      "x": 3160, "y": 640, "width": 1900, "height": 1160
+    },
+    {
+      "id": "pair-1",
+      "type": "file",
+      "file": "boards/pair-1-welcome.html",
+      "x": 3220, "y": 800, "width": 390, "height": 844,
+      "title": "Pair 1 · welcome"
+    },
+    {
+      "id": "pair-2",
+      "type": "file",
+      "file": "boards/pair-2-scan.html",
+      "x": 3915, "y": 800, "width": 390, "height": 844,
+      "title": "Pair 2 · scan"
+    },
+    {
+      "id": "pair-3",
+      "type": "file",
+      "file": "boards/pair-3-live.html",
+      "x": 4610, "y": 800, "width": 390, "height": 844,
+      "title": "Pair 3 · live"
+    },
+    {
+      "id": "arch-title",
+      "type": "text",
+      "x": 0, "y": 1900, "width": 2400, "height": 160,
+      "icon": "layers",
+      "styleAttributes": { "iconPosition": "inline" },
+      "text": "## Architecture · the Shoreline platform\nSwimlanes from the sensors in the water to the apps. Pick a view in **Colour by**: *Team*, *Status* (the icons change too) or *One reading's path*. The [host page demo](host.html) folds each lane."
+    },
+    {
+      "id": "link-spec",
+      "type": "link",
+      "x": 3860, "y": 1900, "width": 580, "height": 160,
+      "url": "https://jsoncanvas.org/spec/1.0/"
+    },
+    {
+      "id": "link-repo",
+      "type": "link",
+      "x": 4480, "y": 1900, "width": 580, "height": 160,
+      "url": "https://github.com/foliagelabs/canvas"
+    },
+    { "id": "lane-field", "type": "group", "label": "Field", "color": "#0e7490", "x": 0, "y": 2120, "width": 760, "height": 1120 },
+    { "id": "lane-edge", "type": "group", "label": "Edge", "color": "#c2410c", "x": 780, "y": 2120, "width": 680, "height": 1120 },
+    { "id": "lane-proc", "type": "group", "label": "Ingest and processing", "color": "6", "x": 1480, "y": 2120, "width": 900, "height": 1120 },
+    { "id": "lane-data", "type": "group", "label": "Data", "color": "#15803d", "x": 2400, "y": 2120, "width": 860, "height": 1120 },
+    { "id": "lane-serve", "type": "group", "label": "Serving", "color": "#2563eb", "x": 3280, "y": 2120, "width": 900, "height": 1120 },
+    { "id": "lane-clients", "type": "group", "label": "Clients", "color": "#db2777", "x": 4200, "y": 2120, "width": 860, "height": 1120 },
+    {
+      "id": "buoy", "type": "text", "x": 200, "y": 2240, "width": 360, "height": 170,
+      "icon": "life-buoy", "styleAttributes": { "shape": "hexagon" },
+      "text": "**Wave buoys**\n48 buoys: wave height, period, water temperature"
+    },
+    {
+      "id": "tide", "type": "text", "x": 200, "y": 2560, "width": 360, "height": 170,
+      "icon": "gauge", "styleAttributes": { "shape": "hexagon" },
+      "text": "**Tide gauges**\n12 gauges: water level every minute"
+    },
+    {
+      "id": "wx", "type": "text", "x": 200, "y": 2880, "width": 360, "height": 170,
+      "icon": "wind", "styleAttributes": { "shape": "hexagon" },
+      "text": "**Weather masts**\nwind and air pressure"
+    },
+    {
+      "id": "gateway", "type": "text", "x": 940, "y": 2560, "width": 360, "height": 170,
+      "icon": "router", "styleAttributes": { "shape": "rounded" },
+      "text": "**LoRaWAN gateways**\nsolar powered, 4G uplink"
+    },
+    {
+      "id": "ingest", "type": "text", "x": 1750, "y": 2240, "width": 360, "height": 170,
+      "icon": "server",
+      "text": "**Ingest API**\nchecks and signs every reading"
+    },
+    {
+      "id": "stream", "type": "text", "x": 1750, "y": 2560, "width": 360, "height": 170,
+      "icon": "workflow",
+      "text": "**Stream processor**\ncleans, de-duplicates, resamples"
+    },
+    {
+      "id": "rules", "type": "text", "x": 1780, "y": 2865, "width": 300, "height": 200,
+      "icon": "split", "styleAttributes": { "shape": "diamond" },
+      "text": "**Rules engine**"
+    },
+    {
+      "id": "archive", "type": "text", "x": 2650, "y": 2240, "width": 360, "height": 170,
+      "icon": "hard-drive",
+      "text": "**Cold archive**\nParquet files, kept 10 years"
+    },
+    {
+      "id": "tsdb", "type": "text", "x": 2680, "y": 2525, "width": 300, "height": 240,
+      "icon": "database", "styleAttributes": { "shape": "circle" },
+      "text": "**Time-series DB**\n90 days at full rate"
+    },
+    {
+      "id": "auth", "type": "text", "x": 3550, "y": 2240, "width": 360, "height": 170,
+      "icon": "key-round",
+      "text": "**Auth**\nsingle sign-on and API keys"
+    },
+    {
+      "id": "api", "type": "text", "x": 3550, "y": 2560, "width": 360, "height": 170,
+      "icon": "plug",
+      "text": "**Public API**\nREST and webhooks"
+    },
+    {
+      "id": "alerts", "type": "text", "x": 3550, "y": 2880, "width": 360, "height": 170,
+      "icon": "bell",
+      "text": "**Alerting**\nthresholds, paging, push"
+    },
+    {
+      "id": "web", "type": "text", "x": 4450, "y": 2410, "width": 360, "height": 140,
+      "icon": "layout-dashboard", "styleAttributes": { "shape": "pill", "iconPosition": "left" },
+      "jump": "dash-light",
+      "text": "**Web dashboard**"
+    },
+    {
+      "id": "mobile", "type": "text", "x": 4450, "y": 2810, "width": 360, "height": 140,
+      "icon": "smartphone", "styleAttributes": { "shape": "pill", "iconPosition": "left" },
+      "jump": "pair-1",
+      "text": "**Mobile app**"
+    }
+  ],
+  "edges": [
+    { "id": "e-p1", "fromNode": "pair-1", "toNode": "pair-2", "label": "Get started" },
+    { "id": "e-p2", "fromNode": "pair-2", "toNode": "pair-3", "label": "Code scanned" },
+    { "id": "e-buoy", "fromNode": "buoy", "toNode": "gateway" },
+    { "id": "e-tide", "fromNode": "tide", "toNode": "gateway", "label": "LoRa" },
+    { "id": "e-wx", "fromNode": "wx", "toNode": "gateway" },
+    { "id": "e-uplink", "fromNode": "gateway", "toNode": "ingest", "label": "MQTT over TLS" },
+    { "id": "e-events", "fromNode": "ingest", "toNode": "stream", "label": "events" },
+    { "id": "e-store", "fromNode": "stream", "toNode": "tsdb", "label": "readings" },
+    { "id": "e-rules", "fromNode": "stream", "toNode": "rules" },
+    { "id": "e-breach", "fromNode": "rules", "toNode": "alerts", "label": "breach" },
+    { "id": "e-archive", "fromNode": "tsdb", "toNode": "archive", "label": "nightly" },
+    { "id": "e-query", "fromNode": "tsdb", "toNode": "api", "label": "queries" },
+    { "id": "e-tokens", "fromNode": "auth", "toNode": "api", "label": "tokens" },
+    { "id": "e-web", "fromNode": "api", "toNode": "web" },
+    { "id": "e-mobile", "fromNode": "api", "toNode": "mobile" },
+    { "id": "e-push", "fromNode": "alerts", "toNode": "mobile", "toSide": "bottom", "label": "push" }
+  ],
+  "groupLabels": "inside",
+  "edgesAboveGroups": true,
+  "colorBy": [
+    {
+      "id": "team",
+      "label": "Team",
+      "fill": 0.18,
+      "legend": [
+        { "color": "2", "label": "Hardware" },
+        { "color": "6", "label": "Platform" },
+        { "color": "4", "label": "Data" },
+        { "color": "5", "label": "Apps" }
+      ],
+      "nodes": {
+        "buoy": { "color": "2" }, "tide": { "color": "2" }, "wx": { "color": "2" }, "gateway": { "color": "2" },
+        "ingest": { "color": "6" }, "stream": { "color": "6" }, "rules": { "color": "6" },
+        "auth": { "color": "6" }, "api": { "color": "6" }, "alerts": { "color": "6" },
+        "tsdb": { "color": "4" }, "archive": { "color": "4" },
+        "web": { "color": "5" }, "mobile": { "color": "5" }
+      }
+    },
+    {
+      "id": "status",
+      "label": "Status",
+      "fill": 0.18,
+      "legend": [
+        { "color": "4", "label": "Live" },
+        { "color": "#b45309", "label": "Beta" },
+        { "color": "#8b8d98", "label": "Planned" }
+      ],
+      "nodes": {
+        "buoy": { "color": "4", "icon": "circle-check" }, "tide": { "color": "4", "icon": "circle-check" },
+        "gateway": { "color": "4", "icon": "circle-check" }, "ingest": { "color": "4", "icon": "circle-check" },
+        "stream": { "color": "4", "icon": "circle-check" }, "tsdb": { "color": "4", "icon": "circle-check" },
+        "auth": { "color": "4", "icon": "circle-check" }, "api": { "color": "4", "icon": "circle-check" },
+        "web": { "color": "4", "icon": "circle-check" },
+        "rules": { "color": "#b45309", "icon": "flag" }, "alerts": { "color": "#b45309", "icon": "flag" }, "mobile": { "color": "#b45309", "icon": "flag" },
+        "wx": { "color": "#8b8d98", "icon": "clock" }, "archive": { "color": "#8b8d98", "icon": "clock" }
+      },
+      "edges": {
+        "e-rules": { "color": "#b45309" }, "e-breach": { "color": "#b45309" }, "e-push": { "color": "#b45309" }
+      }
+    },
+    {
+      "id": "path",
+      "label": "One reading's path",
+      "fill": 0.3,
+      "legend": [
+        { "color": "#2563eb", "label": "On the path of one wave-height reading" }
+      ],
+      "nodes": {
+        "buoy": { "color": "#2563eb" }, "gateway": { "color": "#2563eb" }, "ingest": { "color": "#2563eb" },
+        "stream": { "color": "#2563eb" }, "tsdb": { "color": "#2563eb" }, "api": { "color": "#2563eb" },
+        "web": { "color": "#2563eb" }
+      },
+      "edges": {
+        "e-buoy": { "color": "#2563eb" }, "e-uplink": { "color": "#2563eb" }, "e-events": { "color": "#2563eb" },
+        "e-store": { "color": "#2563eb" }, "e-query": { "color": "#2563eb" }, "e-web": { "color": "#2563eb" }
+      }
+    }
+  ],
+  "theme": {
+    "scheme": "auto",
+    "light": {
+      "bg": "#F4F6F9", "dot": "#D5DBE3", "fg": "#0F172A", "mut": "#475569", "panel": "#FFFFFFEE", "panel-s": "#FFFFFF",
+      "line": "#D5DBE3", "ctl": "#EEF1F5", "ctl-h": "#E2E7EE", "board": "#FFFFFF", "ph": "#94A3B8", "acc": "#2563EB", "edge": "#64748B"
+    },
+    "dark": {
+      "bg": "#0B1020", "dot": "#1B2334", "fg": "#E2E8F0", "mut": "#94A3B8", "panel": "#111827EE", "panel-s": "#111827",
+      "line": "#263042", "ctl": "#172033", "ctl-h": "#1F2A40", "board": "#111827", "ph": "#475569", "acc": "#60A5FA", "edge": "#64748B"
+    }
+  }
+}

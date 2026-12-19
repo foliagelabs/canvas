@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shoreline · host page demo</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f6f9; --panel: #ffffff; --line: #e2e8f0; --fg: #0f172a; --mut: #475569; --acc: #2563eb; --on-acc: #ffffff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b1020; --panel: #111827; --line: #1f2937; --fg: #e2e8f0; --mut: #94a3b8; --acc: #60a5fa; --on-acc: #0b1020; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.45 ui-sans-serif, system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: 330px minmax(0, 1fr); }
+  aside { display: flex; flex-direction: column; gap: 20px; padding: 20px; overflow: auto; background: var(--panel); border-right: 1px solid var(--line); }
+  h1 { margin: 0 0 6px; font-size: 18px; }
+  h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+  p { margin: 0; color: var(--mut); }
+  code { font: 12px ui-monospace, monospace; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  button:hover { border-color: var(--mut); }
+  button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
+  select { width: 100%; }
+  #legend { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  #legend div { display: flex; align-items: center; gap: 8px; }
+  #legend i { width: 12px; height: 12px; border-radius: 3px; display: block; flex: none; }
+  #log { margin: 0; max-height: 240px; overflow: auto; white-space: pre-wrap; font: 12px/1.5 ui-monospace, monospace; color: var(--mut); }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <h1>Host page demo</h1>
+    <p>This page frames the Shoreline canvas (<code>./?chrome=0&amp;legend=0</code>: no toolbar, no legend) and drives it with the
+      host API, <code>postMessage</code> between two pages on the same origin. Its own controls and legend replace the viewer's.
+      Reference: <code>docs/HOST-API.md</code>.</p>
+  </div>
+  <section><h2>Fold a lane</h2><div class="row" id="lanes"></div></section>
+  <section><h2>Colour by</h2><select id="views" aria-label="Colour by"></select><div id="legend"></div></section>
+  <section>
+    <h2>Focus</h2>
+    <div class="row">
+      <button data-focus="buoy,gateway,ingest,stream,tsdb,api,web">A reading's path</button>
+      <button data-focus="stream,rules,alerts,mobile">The alert path</button>
+      <button id="fit">Fit all</button>
+      <button id="reset">Show all</button>
+    </div>
+  </section>
+  <section><h2>Events from the canvas</h2><pre id="log"></pre></section>
+</aside>
+<iframe id="canvas" src="./?chrome=0&amp;legend=0" title="Shoreline canvas"></iframe>
+<script>
+// The host API, v1 (docs/HOST-API.md): send {type:'canvas:host', v:1, op, ...args, req} to the framed viewer; it answers
+// {type:'canvas:reply', req, ok, ...} and sends {type:'canvas:event', event, ...}. Both pages must share an origin.
+const frame = document.getElementById('canvas');
+const $ = id => document.getElementById(id);
+const LANES = { 'lane-field': 'Field', 'lane-edge': 'Edge', 'lane-proc': 'Processing', 'lane-data': 'Data', 'lane-serve': 'Serving', 'lane-clients': 'Clients' };
+const ARCH = ['buoy', 'tide', 'wx', 'gateway', 'ingest', 'stream', 'rules', 'archive', 'tsdb', 'auth', 'api', 'alerts', 'web', 'mobile'];
+let next = 0, views = [];
+const waiting = new Map(), folded = new Set();
+
+function call(op, args = {}) {
+  return new Promise(ok => {
+    const req = ++next;
+    waiting.set(req, ok);
+    frame.contentWindow.postMessage({ type: 'canvas:host', v: 1, op, ...args, req }, location.origin);
+  });
+}
+function log(line) { $('log').textContent = (line + '\n' + $('log').textContent).slice(0, 4000); }
+function legend(id) {
+  const box = $('legend'), v = views.find(x => x.id === id);
+  box.textContent = '';
+  for (const l of v ? v.legend : []) {
+    const row = document.createElement('div'), sw = document.createElement('i'), t = document.createElement('span');
+    sw.style.background = l.color; t.textContent = l.label; row.append(sw, t); box.appendChild(row);
+  }
+}
+
+addEventListener('message', e => {
+  if (e.source !== frame.contentWindow || e.origin !== location.origin) return;  // only the framed canvas
+  const d = e.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type === 'canvas:reply') { const ok = waiting.get(d.req); waiting.delete(d.req); if (ok) ok(d); return; }
+  if (d.type !== 'canvas:event') return;
+  if (d.event === 'ready') ready(d);
+  else if (d.event === 'click') { log(`click ${d.id} (${d.kind})`); call('select', { id: d.id }); }
+  else if (d.event === 'hover' && d.id) log(`hover ${d.id}`);
+  else if (d.event === 'colorBy') { $('views').value = d.id || ''; legend(d.id); log(`colour view: ${d.id || 'as drawn'}`); }
+});
+
+// After every load of the canvas (a reload resets folds, dims and the selection): build the controls from what it reports.
+async function ready(d) {
+  views = d.views;
+  folded.clear();
+  const sel = $('views');
+  sel.textContent = '';
+  for (const [id, label] of [['', 'As drawn'], ...d.views.map(v => [v.id, v.label])]) {
+    const o = document.createElement('option'); o.value = id; o.textContent = label; sel.appendChild(o);
+  }
+  const lanes = $('lanes');
+  lanes.textContent = '';
+  for (const id of d.groups.filter(g => g in LANES)) {
+    const b = document.createElement('button');
+    b.textContent = LANES[id]; b.setAttribute('aria-pressed', 'false');
+    b.onclick = async () => {
+      const fold = !folded.has(id), op = fold ? 'fold' : 'unfold';
+      const r = await call(op, { group: id });
+      if (!r.ok) return log(`${op} ${id}: ${r.error}`);
+      if (fold) folded.add(id); else folded.delete(id);
+      b.setAttribute('aria-pressed', String(fold));
+      log(`${op} ${id} (${r.children} nodes inside)`);
+    };
+    lanes.appendChild(b);
+  }
+  const now = await call('get');
+  sel.value = now.colorBy || '';
+  legend(now.colorBy);
+  log(`ready: ${d.nodes} nodes, ${d.groups.length} groups, colour views: ${d.colorBy.join(', ')}`);
+}
+
+$('views').onchange = async () => {
+  const r = await call('colorBy', { id: $('views').value || null });
+  if (!r.ok) log(`colorBy: ${r.error}`);
+};
+for (const b of document.querySelectorAll('[data-focus]')) {
+  b.onclick = async () => {
+    const ids = b.dataset.focus.split(',');
+    await call('setDimmed', { ids: ARCH.filter(id => !ids.includes(id)) });
+    const r = await call('focus', { ids });
+    log(`focus ${ids.join(' > ')}${r.ok ? '' : ': ' + r.error}`);
+  };
+}
+$('fit').onclick = () => call('fit');
+$('reset').onclick = async () => {
+  await call('showAll');
+  await call('select', { id: null });
+  folded.clear();
+  for (const b of $('lanes').children) b.setAttribute('aria-pressed', 'false');
+  call('fit');
+  log('show all');
+};
+</script>
+</body>
+</html>

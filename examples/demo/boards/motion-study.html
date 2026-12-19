@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1900">
+<title>Shoreline · motion study, loading states</title>
+<link rel="stylesheet" href="shoreline.css">
+<style>
+  .study { width: 1900px; height: 520px; padding: 36px 44px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 24px; }
+  .study > header h1 { font-size: 26px; letter-spacing: -.01em; }
+  .study > header p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; min-height: 0; }
+  .cell { display: flex; flex-direction: column; min-height: 0; }
+  .stage { flex: 1; min-height: 0; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; }
+  .cell h2 { font-size: 15px; margin-top: 12px; }
+  .cell p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  /* 1. skeleton shimmer: the card's shape while its numbers load */
+  .skel { width: 300px; padding: 18px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 12px; }
+  .skel i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--border) 25%, var(--surface-2) 50%, var(--border) 75%); background-size: 300% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+  .skel i:nth-child(1) { width: 45%; }
+  .skel i:nth-child(2) { width: 70%; height: 28px; }
+  .skel i:nth-child(3) { width: 55%; }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+  /* 2. live pulse: readings are streaming */
+  .live { display: flex; align-items: center; gap: 22px; font-size: 18px; font-weight: 600; }
+  .pulse { position: relative; width: 18px; height: 18px; border-radius: 9px; background: var(--ok); }
+  .pulse::before, .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ok); animation: ring 2s ease-out infinite; }
+  .pulse::after { animation-delay: 1s; }
+  @keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(5); opacity: 0; } }
+
+  /* 3. tide loader: a wait of a few seconds, such as pairing (the wave repeats every 320 px, so the drift loops) */
+  .tide { position: relative; width: 320px; height: 120px; border-radius: 14px; background: var(--sea); overflow: hidden; }
+  .tide svg { position: absolute; left: 0; bottom: 0; width: 640px; height: 120px; animation: drift 3s linear infinite; }
+  .tide .w1 { fill: var(--accent); opacity: .3; }
+  .tide .w2 { fill: var(--accent); opacity: .6; }
+  .tide b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-320px); } }
+
+  @media (prefers-reduced-motion: reduce) { .skel i, .pulse::before, .pulse::after, .tide svg { animation: none; } }
+</style>
+</head>
+<body>
+<div class="study">
+  <header>
+    <h1>Motion study · loading states</h1>
+    <p>Three ways to show that data is on its way. This board is in click mode: the canvas keeps it unloaded until you press Play.</p>
+  </header>
+  <div class="cells">
+    <div class="cell">
+      <div class="stage"><div class="skel"><i></i><i></i><i></i></div></div>
+      <h2>Skeleton shimmer</h2><p>A card keeps its shape while its numbers load.</p>
+    </div>
+    <div class="cell">
+      <div class="stage"><div class="live"><span class="pulse"></span>North Pier · live</div></div>
+      <h2>Live pulse</h2><p>Readings are streaming in.</p>
+    </div>
+    <div class="cell">
+      <div class="stage">
+        <div class="tide">
+          <svg viewBox="0 0 640 120" preserveAspectRatio="none" aria-hidden="true">
+            <path class="w1" d="M0 70Q80 50 160 70T320 70T480 70T640 70V120H0Z"/>
+            <path class="w2" d="M0 86Q80 102 160 86T320 86T480 86T640 86V120H0Z"/>
+          </svg>
+          <b>Pairing</b>
+        </div>
+      </div>
+      <h2>Tide loader</h2><p>A wait of a few seconds, such as pairing a buoy.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canvas</title>
+<link rel="stylesheet" href="viewer.css">
+<script>
+// canvas.json "theme" (see lib/canvasfile.mjs), applied before first paint: a blocking same-origin read of canvas.json here,
+// so the viewer never shows the default colours first. Any failure leaves the stylesheet's defaults.
+(function(){try{
+var x=new XMLHttpRequest();x.open('GET','canvas.json',false);x.send();if(x.status!==200)return;
+var t=JSON.parse(x.responseText).theme;if(!t||typeof t!=='object')return;
+var V='bg dot fg mut panel panel-s line ctl ctl-h board ph acc edge'.split(' '),
+ H=/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i,F=/^(rgb|rgba|hsl|hsla)\(\s*[-+0-9.%\s,\/a-z]+\)$/i;
+function decl(m){var o='';if(m&&typeof m==='object')for(var i=0;i<V.length;i++){var v=m[V[i]];if(typeof v==='string'&&(v=v.trim(),H.test(v)||F.test(v)))o+='--'+V[i]+':'+v+';'}return o}
+var d=decl(t.dark),l=decl(t.light),sc=t.scheme==='dark'||t.scheme==='light'?t.scheme:'auto',css='';
+if(sc==='auto'){if(l)css+='@media not (prefers-color-scheme:dark){:root:root{'+l+'}}';if(d)css+='@media (prefers-color-scheme:dark){:root:root{'+d+'}}'}
+else{document.documentElement.setAttribute('data-scheme',sc);var m=sc==='dark'?d:l;if(m)css+=':root[data-scheme='+sc+']{'+m+'}'}
+if(css){var s=document.createElement('style');s.textContent=css;document.head.appendChild(s)}
+}catch(e){}})();
+</script>
+</head><body>
+<div id="vp"><div id="world"></div></div>
+<div id="bar"><input id="q" placeholder="Jump to board (press /)" autocomplete="off">
+<button id="zo" title="Zoom out">-</button><span id="zl"></span><button id="zi" title="Zoom in">+</button><button id="fit">Fit all</button><button id="one" title="100%">100%</button></div>
+<div id="res"></div>
+<div id="help">drag: pan · wheel/pinch: zoom · trackpad scroll: pan · double-click a board: interact (Esc to leave) · title: open full size</div>
+<script src="viewer.js"></script>
+</body></html>

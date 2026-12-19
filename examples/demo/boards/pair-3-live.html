@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390">
+<title>Shoreline · pair a sensor, step 3 of 3</title>
+<link rel="stylesheet" href="shoreline.css">
+<script src="flow.js" defer></script>
+</head>
+<body>
+<!-- Icons: Lucide (ISC licence). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path d="M10 14v-4"/><path d="M22 14v-4"/><path d="M6 14v-4"/><rect x="2" y="6" width="16" height="12" rx="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+</svg>
+<div class="phone">
+  <div class="statusbar"><span>9:41</span><span class="sys"><svg class="i"><use href="#i-signal"/></svg><svg class="i"><use href="#i-battery"/></svg></span></div>
+  <div class="screen">
+    <div class="topnav"><span class="steps"><i></i><i></i><i class="on"></i></span><span>Step 3 of 3</span></div>
+    <div class="done"><svg class="i"><use href="#i-check"/></svg></div>
+    <h1 class="title">North Pier is live</h1>
+    <p class="lead">The first readings arrived 4 seconds ago. You will get a push alert when the waves pass 2.5 m.</p>
+    <section class="reading">
+      <header><span>North Pier · wave buoy</span><span class="pill ok">Live</span></header>
+      <div class="stats">
+        <div><small>Wave height</small><b>2.9 m</b></div>
+        <div><small>Water</small><b>13.8 °C</b></div>
+        <div><small>Battery</small><b>86 %</b></div>
+      </div>
+      <svg class="spark" width="308" height="64" viewBox="0 0 308 64" aria-hidden="true">
+        <path class="area" d="M0,44L28,40L56,42L84,34L112,36L140,28L168,30L196,22L224,18L252,24L280,14L308,16V64H0Z"/>
+        <path class="line" d="M0,44L28,40L56,42L84,34L112,36L140,28L168,30L196,22L224,18L252,24L280,14L308,16"/>
+      </svg>
+    </section>
+    <div class="actions">
+      <button class="btn primary block" data-jump="boards/dashboard-light.html">Open the dashboard</button>
+      <button class="btn ghost block" data-jump="boards/pair-1-welcome.html">Pair another sensor</button>
+    </div>
+  </div>
+  <div class="homebar"></div>
+</div>
+</body>
+</html>

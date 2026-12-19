@@ -1,0 +1,56 @@
+{
+  "name": "@foliagelabs/canvas",
+  "version": "0.2.0",
+  "description": "A pan-and-zoom canvas for HTML design boards and JSON Canvas diagrams: plain files in git, a viewer and CLI with zero dependencies",
+  "license": "Apache-2.0",
+  "author": "Foliage Labs",
+  "homepage": "https://github.com/foliagelabs/canvas#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/foliagelabs/canvas.git"
+  },
+  "bugs": {
+    "url": "https://github.com/foliagelabs/canvas/issues"
+  },
+  "keywords": [
+    "canvas",
+    "infinite-canvas",
+    "json-canvas",
+    "design",
+    "mockup",
+    "prototype",
+    "diagram",
+    "architecture-diagram",
+    "html",
+    "static-site",
+    "agent-skill",
+    "zero-dependency"
+  ],
+  "type": "module",
+  "bin": {
+    "canvas": "bin/canvas"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "viewer/",
+    "runtime/",
+    "skill/",
+    "docs/",
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node bin/canvas check examples/demo",
+    "demo": "node bin/canvas serve examples/demo",
+    "build:demo": "node bin/canvas export examples/demo dist/demo",
+    "gate": "sh tools/gate.sh"
+  },
+  "private": true
+}
